@@ -12,3 +12,56 @@ User stories:
 1.  Als Lagerverwalter möchte ich einen Warenausgang erfassen, um den Lagerbestand automatisch zu verringern.
 1.  Als Lagerverwalter möchte ich verhindern, dass ein Warenausgang den verfügbaren Lagerbestand überschreitet, um negative Bestände zu vermeiden.
 
+```mermaid
+flowchart LR
+
+%% Akteure
+Benutzer([👤 Benutzer])
+Lagerverwalter([👤 Lagerverwalter])
+Lagerassistent([👤 Lagerassistent])
+
+%% Generalisierung
+Lagerverwalter -->|ist ein| Benutzer
+Lagerassistent -->|ist ein| Benutzer
+
+%% System
+subgraph LVS["Lagerverwaltungssystem"]
+
+Anmelden([Anmelden])
+Abmelden([Abmelden])
+ProduktAnlegen([Produkt anlegen])
+ProduktBearbeiten([Produkt bearbeiten])
+ProduktLoeschen([Produkt löschen])
+ProduktSuchen([Produkt suchen])
+LagerbestandAnzeigen([Lagerbestand anzeigen])
+Wareneingang([Wareneingang erfassen])
+Warenausgang([Warenausgang erfassen])
+LagerbestandPruefen([Lagerbestand prüfen])
+LagerbestandAktualisieren([Lagerbestand aktualisieren])
+
+end
+
+%% Benutzer
+Benutzer --- Anmelden
+Benutzer --- Abmelden
+
+%% Lagerverwalter
+Lagerverwalter --- ProduktAnlegen
+Lagerverwalter --- ProduktBearbeiten
+Lagerverwalter --- ProduktLoeschen
+Lagerverwalter --- ProduktSuchen
+Lagerverwalter --- LagerbestandAnzeigen
+Lagerverwalter --- Wareneingang
+Lagerverwalter --- Warenausgang
+
+%% Lagerassistent
+Lagerassistent --- ProduktSuchen
+Lagerassistent --- LagerbestandAnzeigen
+Lagerassistent --- Wareneingang
+
+%% Include
+Wareneingang -.->|«include»| LagerbestandAktualisieren
+Warenausgang -.->|«include»| LagerbestandPruefen
+Warenausgang -.->|«include»| LagerbestandAktualisieren
+LagerbestandPruefen -.->|«include»| LagerbestandAktualisieren
+```

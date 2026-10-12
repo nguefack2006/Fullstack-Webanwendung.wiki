@@ -4,7 +4,7 @@ User stories:
 
 1.  Als Benutzer möchte ich mich abmelden, um meine Sitzung sicher zu beenden.
 1.  Als Lagerverwalter möchte ich ein neues Produkt anlegen, um es im Lager verwalten zu können.
-1.  Als Lagerverwalter möchte ich ein vorhandenes Produkt bearbeiten, um dessen Informationen aktuell zu halten.
+1.  Als Lagerverwalter möchte ich ein vorhandenes Produktinformation bearbeiten, um dessen Informationen aktuell zu halten.
 1.  Als Lagerverwalter möchte ich ein Produkt löschen, um nicht mehr benötigte Artikel aus dem System zu entfernen.
 1.  Als Benutzer möchte ich ein Produkt anhand seines Namens suchen, um es schnell finden zu können.
 1.  Als Lagerverwalter möchte ich den aktuellen Lagerbestand anzeigen, um die verfügbaren Mengen jederzeit einsehen zu können.

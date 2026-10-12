@@ -79,3 +79,31 @@ Warenausgang -.->|«include»| LagerbestandPruefen
 Warenausgang -.->|«include»| LagerbestandAktualisieren
 
 ```
+
+
+## Aktivitätsdiagramm – Produkt anlegen
+
+**Vorbedingung:** Der Benutzer ist als Lagerverwalter angemeldet.
+
+## Aktivitätsdiagramm – Produkt anlegen
+
+```mermaid
+flowchart TD
+    Start((Start)) --> Benutzer["Benutzer"]
+    Benutzer --> Klicken["Auf Neues Produkt klicken"]
+    Klicken --> Identitaet["Identität und Berechtigung prüfen"]
+    Identitaet --> Rolle{"Ist der Benutzer Lagerverwalter?"}
+
+    Rolle -->|Nein| Ende((Ende))
+    Rolle -->|Ja| Eingabe["Produktinformationen eingeben"]
+
+    Eingabe --> Pruefen["Prüfen, ob das Produkt bereits existiert"]
+    Pruefen --> Existiert{"Ist das Produkt bereits vorhanden?"}
+
+    Existiert -->|Ja| Fehler["Fehlermeldung anzeigen"]
+    Fehler --> Ende
+
+    Existiert -->|Nein| Speichern["Produktinformationen speichern"]
+    Speichern --> Bestand["Lagerbestand aktualisieren: Neues Produkt mit Bestand 0 aufnehmen"]
+    Bestand --> Ende
+```

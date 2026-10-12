@@ -12,56 +12,70 @@ User stories:
 1.  Als Lagerverwalter möchte ich einen Warenausgang erfassen, um den Lagerbestand automatisch zu verringern.
 1.  Als Lagerverwalter möchte ich verhindern, dass ein Warenausgang den verfügbaren Lagerbestand überschreitet, um negative Bestände zu vermeiden.
 
+
+
+
 ```mermaid
 flowchart LR
 
+%%==========================
 %% Akteure
-Benutzer([👤 Benutzer])
-Lagerverwalter([👤 Lagerverwalter])
-Lagerassistent([👤 Lagerassistent])
+%%==========================
+Benutzer([Benutzer])
+Lagerverwalter([Lagerverwalter])
+Lagerassistent([Lagerassistent])
 
-%% Generalisierung
+%% Vererbung
 Lagerverwalter -->|ist ein| Benutzer
 Lagerassistent -->|ist ein| Benutzer
 
-%% System
+%%==========================
+%% Systemgrenze
+%%==========================
 subgraph LVS["Lagerverwaltungssystem"]
 
 Anmelden([Anmelden])
 Abmelden([Abmelden])
+BewegungEinesProduktEinsehen([Bewegung eines ProduktEinsehen])
 ProduktAnlegen([Produkt anlegen])
 ProduktBearbeiten([Produkt bearbeiten])
 ProduktLoeschen([Produkt löschen])
 ProduktSuchen([Produkt suchen])
+
 LagerbestandAnzeigen([Lagerbestand anzeigen])
+
 Wareneingang([Wareneingang erfassen])
 Warenausgang([Warenausgang erfassen])
+
 LagerbestandPruefen([Lagerbestand prüfen])
 LagerbestandAktualisieren([Lagerbestand aktualisieren])
 
 end
 
-%% Benutzer
+%%==========================
+%% Gemeinsame Funktionen
+%%==========================
 Benutzer --- Anmelden
 Benutzer --- Abmelden
+Benutzer --- ProduktSuchen
+Benutzer --- LagerbestandAnzeigen
+Benutzer --- Wareneingang
+Benutzer --- Warenausgang
 
-%% Lagerverwalter
+%%==========================
+%% Nur Lagerverwalter
+%%==========================
 Lagerverwalter --- ProduktAnlegen
 Lagerverwalter --- ProduktBearbeiten
 Lagerverwalter --- ProduktLoeschen
-Lagerverwalter --- ProduktSuchen
-Lagerverwalter --- LagerbestandAnzeigen
-Lagerverwalter --- Wareneingang
-Lagerverwalter --- Warenausgang
+Lagerverwalter --- BewegungEinesProduktEinsehen
 
-%% Lagerassistent
-Lagerassistent --- ProduktSuchen
-Lagerassistent --- LagerbestandAnzeigen
-Lagerassistent --- Wareneingang
-
-%% Include
+%%==========================
+%% Include-Beziehungen
+%%==========================
 Wareneingang -.->|«include»| LagerbestandAktualisieren
+
 Warenausgang -.->|«include»| LagerbestandPruefen
 Warenausgang -.->|«include»| LagerbestandAktualisieren
-LagerbestandPruefen -.->|«include»| LagerbestandAktualisieren
+
 ```

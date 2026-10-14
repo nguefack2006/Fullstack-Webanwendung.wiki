@@ -164,3 +164,26 @@ flowchart TD
     F --> G
     G --> H
 ```
+## Aktivitätsdiagramm – Produkt anhang seines Namen suchen
+
+```mermaid
+flowchart TD
+
+    A([Start])
+    B[Suchbegriff eingeben]
+    C[Suche starten]
+    D{Produkt gefunden?}
+    E[Produktinformationen anzeigen]
+    F[Kein Produkt gefunden anzeigen]
+    G([Ende])
+
+    A --> B
+    B --> C
+    C --> D
+
+    D -- Ja --> E
+    E --> G
+
+    D -- Nein --> F
+    F --> G
+```

@@ -107,3 +107,60 @@ flowchart TD
     Speichern --> Bestand["Lagerbestand aktualisieren: Neues Produkt mit Bestand 0 aufnehmen"]
     Bestand --> Ende
 ```
+## Aktivitätsdiagramm – Produktinformationen bearbeiten
+
+```mermaid
+flowchart TD
+
+    A([Start])
+    B[Produkt auswählen]
+    C[Produktinformationen anzeigen]
+    D[Produktinformationen bearbeiten]
+    E[Daten validieren]
+    F{Sind die Daten gültig?}
+    G[Fehlermeldung anzeigen]
+    H[Änderungen speichern]
+    I[Produktinformationen aktualisieren]
+    J[Bestätigung anzeigen]
+    K([Ende])
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+
+    F -- Nein --> G
+    G --> D
+
+    F -- Ja --> H
+    H --> I
+    I --> J
+    J --> K
+```
+
+## Aktivitätsdiagramm – Produkt löschen
+
+```mermaid
+flowchart TD
+
+    A([Start])
+    B[Produkt auswählen]
+    C[Produktinformationen anzeigen]
+    D{Produkt löschen?}
+    E[Abbrechen]
+    F[Produkt aus der Datenbank löschen]
+    G[Bestätigung anzeigen]
+    H([Ende])
+
+    A --> B
+    B --> C
+    C --> D
+
+    D -- Nein --> E
+    E --> H
+
+    D -- Ja --> F
+    F --> G
+    G --> H
+```

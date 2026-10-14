@@ -187,3 +187,26 @@ flowchart TD
     D -- Nein --> F
     F --> G
 ```
+## Aktivitätsdiagramm – Lagerbestände anzeigen
+
+```mermaid
+flowchart TD
+
+    A([Start])
+    B[Lagerbestand aufrufen]
+    C[Lagerbestandsdaten aus der Datenbank abrufen]
+    D{Produkte vorhanden?}
+    E[Lagerbestand anzeigen]
+    F[Keine Produkte im Lager vorhanden anzeigen]
+    G([Ende])
+
+    A --> B
+    B --> C
+    C --> D
+
+    D -- Ja --> E
+    E --> G
+
+    D -- Nein --> F
+    F --> G
+```

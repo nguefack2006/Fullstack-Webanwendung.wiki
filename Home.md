@@ -226,7 +226,7 @@ flowchart TD
     Rolle -->|Nein| Ende((Ende))
     Rolle -->|Ja| Auswahl["Produkt suchen und auswählen"]
 
-    Auswahl --> Eingabe["Menge und optionalen Grund eingeben"]
+    Auswahl --> Eingabe["Menge eingeben"]
     Eingabe --> Pruefen["Eingaben prüfen"]
     Pruefen --> Gueltig{"Sind die Eingaben gültig und ist die Menge größer als 0?"}
 
@@ -234,5 +234,36 @@ flowchart TD
     Fehler --> Eingabe
 
     Gueltig -->|Ja| Speichern["Produktinformation und Lagerbestand aktualisieren"]
+    Speichern --> Ende
+```
+
+
+## Aktivitätsdiagramm – Warenausgang erfassen
+
+```mermaid
+flowchart TD
+    Start((Start)) --> Benutzer["Benutzer"]
+    Benutzer --> Klicken["Auf Warenausgang erfassen klicken"]
+
+    Klicken --> Identitaet["Identität und Berechtigung prüfen"]
+    Identitaet --> Rolle{"Ist der Benutzer Lagerverwalter oder Lagerassistent?"}
+
+    Rolle -->|Nein| Ende((Ende))
+    Rolle -->|Ja| Auswahl["Produkt suchen und auswählen"]
+
+    Auswahl --> Eingabe["Menge eingeben"]
+    Eingabe --> Pruefen["Eingaben prüfen"]
+    Pruefen --> Gueltig{"Sind die Eingaben gültig und ist die Menge größer als 0?"}
+
+    Gueltig -->|Nein| Eingabefehler["Fehlermeldung anzeigen"]
+    Eingabefehler --> Eingabe
+
+    Gueltig -->|Ja| Bestandspruefung["Verfügbaren Lagerbestand prüfen"]
+    Bestandspruefung --> Ausreichend{"Ist die angeforderte Menge kleiner oder gleich dem verfügbaren Lagerbestand?"}
+
+    Ausreichend -->|Nein| Bestandsfehler["Warenausgang ablehnen: Nicht genügend Bestand. Lagerbestand bleibt unverändert."]
+    Bestandsfehler --> Eingabe
+
+    Ausreichend -->|Ja| Speichern["Produktinformationen und Lagerbestand aktualisieren"]
     Speichern --> Ende
 ```

@@ -211,3 +211,28 @@ flowchart TD
     D -- Nein --> F
     F --> G
 ```
+
+
+## Aktivitätsdiagramm – Wareneingang erfassen
+
+```mermaid
+flowchart TD
+    Start((Start)) --> Benutzer["Benutzer"]
+    Benutzer --> Klicken["Auf Wareneingang erfassen klicken"]
+
+    Klicken --> Identitaet["Identität und Berechtigung prüfen"]
+    Identitaet --> Rolle{"Ist der Benutzer Lagerverwalter oder Lagerassistent?"}
+
+    Rolle -->|Nein| Ende((Ende))
+    Rolle -->|Ja| Auswahl["Produkt suchen und auswählen"]
+
+    Auswahl --> Eingabe["Menge und optionalen Grund eingeben"]
+    Eingabe --> Pruefen["Eingaben prüfen"]
+    Pruefen --> Gueltig{"Sind die Eingaben gültig und ist die Menge größer als 0?"}
+
+    Gueltig -->|Nein| Fehler["Fehlermeldung anzeigen"]
+    Fehler --> Eingabe
+
+    Gueltig -->|Ja| Speichern["Produktinformation und Lagerbestand aktualisieren"]
+    Speichern --> Ende
+```

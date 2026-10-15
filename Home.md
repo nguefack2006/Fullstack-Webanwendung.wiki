@@ -290,3 +290,31 @@ flowchart TD
     Vorhanden -->|Ja| Anzeigen["Diagramm mit Menge und Datum anzeigen"]
     Anzeigen --> Ende
 ```
+
+## Aktivitätsdiagramm – Anmelden
+
+```mermaid
+flowchart TD
+    Start((Start)) --> Benutzer["Benutzer"]
+    Benutzer --> Klicken["Auf Anmelden klicken"]
+
+    Klicken --> Formular["Anmeldeformular anzeigen"]
+    Formular --> Eingabe["Benutzername und Passwort eingeben"]
+    Eingabe --> Absenden["Auf Anmelden klicken"]
+
+    Absenden --> Pruefen["Eingaben prüfen"]
+    Pruefen --> Vollstaendig{"Sind alle Pflichtfelder ausgefüllt?"}
+
+    Vollstaendig -->|Nein| Eingabefehler["Hinweis anzeigen: Benutzername und Passwort eingeben"]
+    Eingabefehler --> Eingabe
+
+    Vollstaendig -->|Ja| Identitaet["Benutzername und Passwort überprüfen"]
+    Identitaet --> Gueltig{"Sind die Anmeldedaten gültig?"}
+
+    Gueltig -->|Nein| Fehler["Fehlermeldung anzeigen: Benutzername oder Passwort ist falsch"]
+    Fehler --> Eingabe
+
+    Gueltig -->|Ja| Sitzung["Sitzung erstellen und Benutzerrolle ermitteln"]
+    Sitzung --> Ansicht["Startseite mit den erlaubten Funktionen anzeigen"]
+    Ansicht --> Ende((Ende))
+```

@@ -267,3 +267,26 @@ flowchart TD
     Ausreichend -->|Ja| Speichern["Produktinformationen und Lagerbestand aktualisieren"]
     Speichern --> Ende
 ```
+
+## Aktivitätsdiagramm – Warenbewegungen eines Produkts einsehen
+
+```mermaid
+flowchart TD
+    Start((Start)) --> Benutzer["Benutzer"]
+    Benutzer --> Klicken["Auf Warenbewegungen einsehen klicken"]
+
+    Klicken --> Identitaet["Identität und Berechtigung prüfen"]
+    Identitaet --> Rolle{"Ist der Benutzer Lagerverwalter?"}
+
+    Rolle -->|Nein| Ende((Ende))
+    Rolle -->|Ja| Auswahl["Produkt suchen und auswählen"]
+
+    Auswahl --> Laden["Warenbewegungen des Produkts laden"]
+    Laden --> Vorhanden{"Sind Warenbewegungen vorhanden?"}
+
+    Vorhanden -->|Nein| Leer["Hinweis anzeigen: Keine Warenbewegungen vorhanden"]
+    Leer --> Ende
+
+    Vorhanden -->|Ja| Anzeigen["Diagramm mit Menge und Datum anzeigen"]
+    Anzeigen --> Ende
+```

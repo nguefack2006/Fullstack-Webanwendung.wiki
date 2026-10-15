@@ -11,6 +11,7 @@ User stories:
 1.  Als Lagerverwalter möchte ich einen Wareneingang erfassen, um den Lagerbestand automatisch zu erhöhen.
 1.  Als Lagerverwalter möchte ich einen Warenausgang erfassen, um den Lagerbestand automatisch zu verringern.
 1.  Als Lagerverwalter möchte ich verhindern, dass ein Warenausgang den verfügbaren Lagerbestand überschreitet, um negative Bestände zu vermeiden.
+1. Als Benutzer möchte ich die Warenbewegungen eines Produkts einsehen, um Bestandsänderungen nachvollziehen zu können.
 
 
 

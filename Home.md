@@ -318,3 +318,79 @@ flowchart TD
     Sitzung --> Ansicht["Startseite mit den erlaubten Funktionen anzeigen"]
     Ansicht --> Ende((Ende))
 ```
+
+## Funktionale und technische Systemübersicht
+
+```mermaid
+flowchart TB
+    LV["Lagerverwalter"]
+    LA["Lagerassistent"]
+
+    subgraph SYSTEM["Lagerverwaltungssystem"]
+        direction TB
+
+        subgraph FRONTEND["Frontend · Angular / TypeScript · Container"]
+            LOGIN(["Anmelden / Abmelden"])
+            PRODUKTE(["Produkte suchen und Lagerbestand anzeigen"])
+            VERWALTUNG(["Produkte anlegen, bearbeiten und löschen"])
+            EINGANG(["Wareneingang erfassen"])
+            AUSGANG(["Warenausgang erfassen"])
+            KURVE(["Monatliche Warenausgänge des ausgewählten Produkts anzeigen"])
+            HISTORIE(["Warenbewegungen eines Produkts einsehen"])
+        end
+
+        subgraph BACKEND_A["Backend A · Node.js / TypeScript · Container"]
+            AUTH["Authentifizierung und Berechtigungen"]
+            PRODUKTLOGIK["Produktverwaltung"]
+            STOCK["Menge und Lagerbestand prüfen"]
+            MOVEMENT["Lagerbewegung speichern"]
+            EVENT["Ereignis zur gespeicherten Bewegung bereitstellen"]
+        end
+
+        SQL[("Relationale Datenbank · Container<br/>Benutzer · Produkt · Lagerbewegung")]
+
+        TRANSPORT["Kommunikation zwischen A und B<br/>Alternative 1: Ereignis über HTTP API<br/>Alternative 2: Ereignis über RabbitMQ"]
+
+        subgraph BACKEND_B["Backend B · Node.js / TypeScript · Container"]
+            RECEIVE["Ereignis empfangen und prüfen"]
+            JOURNAL["Bewegungshistorie speichern"]
+            READ["Berechtigung prüfen und Historie bereitstellen"]
+        end
+
+        NOSQL[("NoSQL Datenbank · Container<br/>Bewegungsjournal")]
+    end
+
+    LV --- LOGIN
+    LV --- PRODUKTE
+    LV --- VERWALTUNG
+    LV --- EINGANG
+    LV --- AUSGANG
+    LV --- KURVE
+    LV --- HISTORIE
+
+    LA --- LOGIN
+    LA --- PRODUKTE
+    LA --- EINGANG
+    LA --- AUSGANG
+
+    LOGIN -->|"HTTP API"| AUTH
+    PRODUKTE -->|"HTTP API"| PRODUKTLOGIK
+    VERWALTUNG -->|"HTTP API"| PRODUKTLOGIK
+    EINGANG -->|"HTTP API"| STOCK
+    AUSGANG -->|"HTTP API"| STOCK
+
+    AUTH --> SQL
+    PRODUKTLOGIK --> SQL
+    STOCK -->|"Bei erfolgreicher Prüfung"| MOVEMENT
+    MOVEMENT --> SQL
+    MOVEMENT -->|"Nach erfolgreicher Speicherung"| EVENT
+
+    EVENT --> TRANSPORT
+    TRANSPORT --> RECEIVE
+    RECEIVE --> JOURNAL
+    JOURNAL --> NOSQL
+
+    HISTORIE -->|"HTTP API"| READ
+    KURVE -->|"HTTP API · monatliche Ausgänge"| READ
+    READ --> NOSQL
+```

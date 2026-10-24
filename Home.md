@@ -867,3 +867,497 @@ sequenceDiagram
     end
 ```
 
+**Liste der APIs
+
+# REST-API-Dokumentation – Lagerverwaltungssystem
+
+## 1. Übersicht
+
+Das Lagerverwaltungssystem verwendet REST-APIs zur Kommunikation
+zwischen dem Angular-Frontend und den Node.js-/Express-Backends.
+
+Die Anwendung besteht aus zwei Backend-Services:
+
+- **Inventory Backend:** Benutzerverwaltung, Produkte, Lagerbestand,
+  Wareneingang, Warenausgang und Nachbestellungen.
+- **Analytics Backend:** Lagerhistorie, Statistiken und Auswertungen.
+
+### Verwendete Technologien
+
+| Komponente | Technologie |
+|---|---|
+| Frontend | Angular / TypeScript |
+| Backend 1 | Node.js / Express / TypeScript |
+| Backend 2 | Node.js / Express / TypeScript |
+| Relationale Datenbank | PostgreSQL |
+| NoSQL-Datenbank | MongoDB |
+| API-Stil | REST |
+| Datenformat | JSON |
+| Protokoll | HTTP / HTTPS |
+
+### Basis-URLs (lokale Entwicklung)
+
+Inventory Backend:
+`http://localhost:3000/api`
+
+Analytics Backend:
+`http://localhost:3001/api`
+
+Die Ports sind vorgeschlagen und können später angepasst werden.
+
+---
+
+## 2. Authentifizierung
+
+| Methode | API-Endpunkt | Beschreibung |
+|---|---|---|
+| POST | `/api/login` | Benutzer anmelden |
+| POST | `/api/logout` | Benutzer abmelden |
+| GET | `/api/me` | Informationen des angemeldeten Benutzers abrufen |
+
+### POST /api/login
+
+**Aufgabe:** Benutzer authentifizieren.
+
+Request:
+
+```json
+{
+  "email": "manager@example.com",
+  "password": "beispielpasswort"
+}
+```
+
+Response (200 OK):
+
+```json
+{
+  "id": 1,
+  "name": "Max",
+  "role": "LAGERVERWALTER"
+}
+```
+
+Bei einer Anmeldung mit serverseitiger Session wird zusätzlich
+ein sicheres Session-Cookie gesetzt.
+
+Mögliche Fehler:
+- 400 Bad Request
+- 401 Unauthorized
+
+---
+
+## 3. Produktverwaltung
+
+| Methode | API-Endpunkt | Beschreibung | Berechtigung |
+|---|---|---|---|
+| GET | `/api/products` | Alle Produkte anzeigen | Beide Rollen |
+| GET | `/api/products/:id` | Einzelnes Produkt anzeigen | Beide Rollen |
+| GET | `/api/products?search=name` | Produkte nach Namen suchen | Beide Rollen |
+| POST | `/api/products` | Neues Produkt anlegen | Lagerverwalter |
+| PUT | `/api/products/:id` | Produkt bearbeiten | Lagerverwalter |
+| DELETE | `/api/products/:id` | Produkt löschen | Lagerverwalter |
+
+### GET /api/products
+
+**Aufgabe:** Produktliste abrufen.
+
+Response (200 OK):
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Laptop Lenovo",
+    "sku": "LAP-001",
+    "category": "Elektronik",
+    "price": 799.99,
+    "quantity": 15,
+    "minQuantity": 5
+  }
+]
+```
+
+### POST /api/products
+
+**Aufgabe:** Neues Produkt anlegen.
+
+Request:
+
+```json
+{
+  "name": "Laptop Lenovo",
+  "sku": "LAP-001",
+  "category": "Elektronik",
+  "description": "Business-Laptop",
+  "price": 799.99,
+  "quantity": 15,
+  "minQuantity": 5
+}
+```
+
+Response:
+- 201 Created – Produkt erfolgreich angelegt
+- 400 Bad Request – Ungültige Eingaben
+- 401 Unauthorized – Nicht angemeldet
+- 403 Forbidden – Keine Berechtigung
+- 409 Conflict – Artikelnummer bereits vorhanden
+
+### PUT /api/products/:id
+
+**Aufgabe:** Produktinformationen aktualisieren.
+
+Beispiel:
+`PUT /api/products/1`
+
+Request:
+
+```json
+{
+  "name": "Laptop Lenovo ThinkPad",
+  "sku": "LAP-001",
+  "category": "Elektronik",
+  "description": "Business-Laptop",
+  "price": 749.99,
+  "minQuantity": 5
+}
+```
+
+Response:
+- 200 OK – Produkt aktualisiert
+- 400 Bad Request – Ungültige Eingaben
+- 403 Forbidden – Keine Berechtigung
+- 404 Not Found – Produkt nicht vorhanden
+- 409 Conflict – Artikelnummer bereits vergeben
+
+Hinweis: Die Bestandsmenge wird nicht über diesen Endpunkt
+geändert, sondern über Wareneingang und Warenausgang.
+
+### DELETE /api/products/:id
+
+**Aufgabe:** Produkt löschen.
+
+Beispiel:
+`DELETE /api/products/1`
+
+Response:
+- 204 No Content – Produkt gelöscht
+- 403 Forbidden – Keine Berechtigung
+- 404 Not Found – Produkt nicht vorhanden
+- 409 Conflict – Löschen aufgrund vorhandener Referenzen nicht erlaubt
+
+---
+
+## 4. Lagerbestand
+
+| Methode | API-Endpunkt | Beschreibung | Berechtigung |
+|---|---|---|---|
+| GET | `/api/stock` | Alle Lagerbestände abrufen | Beide Rollen |
+| GET | `/api/stock/low` | Produkte mit niedrigem Bestand abrufen | Beide Rollen |
+| POST | `/api/stock/in` | Wareneingang erfassen | Beide Rollen |
+| POST | `/api/stock/out` | Warenausgang erfassen | Beide Rollen |
+
+### GET /api/stock
+
+**Aufgabe:** Aktuelle Lagerbestände abrufen.
+
+Response (200 OK):
+
+```json
+[
+  {
+    "productId": 1,
+    "productName": "Laptop Lenovo",
+    "quantity": 15,
+    "minQuantity": 5,
+    "lowStock": false
+  }
+]
+```
+
+### GET /api/stock/low
+
+**Aufgabe:** Produkte anzeigen, deren Bestand kleiner oder
+gleich dem Mindestbestand ist.
+
+Response (200 OK):
+
+```json
+[
+  {
+    "productId": 2,
+    "productName": "Tastatur",
+    "quantity": 3,
+    "minQuantity": 5,
+    "lowStock": true
+  }
+]
+```
+
+### POST /api/stock/in
+
+**Aufgabe:** Wareneingang erfassen und Lagerbestand erhöhen.
+
+Request:
+
+```json
+{
+  "productId": 1,
+  "quantity": 10,
+  "note": "Neue Lieferung"
+}
+```
+
+Das Backend:
+1. Prüft die Berechtigung.
+2. Validiert die Eingangsmenge.
+3. Prüft, ob das Produkt existiert.
+4. Erhöht den Lagerbestand atomar.
+5. Speichert die Lagerbewegung.
+6. Bestätigt den Wareneingang.
+
+Response (200 OK):
+
+```json
+{
+  "productId": 1,
+  "previousQuantity": 15,
+  "change": 10,
+  "newQuantity": 25,
+  "message": "Wareneingang erfolgreich"
+}
+```
+
+### POST /api/stock/out
+
+**Aufgabe:** Warenausgang erfassen und Lagerbestand reduzieren.
+
+Request:
+
+```json
+{
+  "productId": 1,
+  "quantity": 5,
+  "note": "Ausgabe an Abteilung"
+}
+```
+
+Das Backend:
+1. Prüft die Berechtigung.
+2. Validiert die Ausgangsmenge.
+3. Prüft den verfügbaren Lagerbestand.
+4. Reduziert den Bestand atomar.
+5. Speichert die Lagerbewegung.
+6. Bestätigt den Warenausgang.
+
+Response (200 OK):
+
+```json
+{
+  "productId": 1,
+  "previousQuantity": 25,
+  "change": -5,
+  "newQuantity": 20,
+  "message": "Warenausgang erfolgreich"
+}
+```
+
+Fehler:
+- 400 Bad Request – Menge ungültig
+- 404 Not Found – Produkt nicht gefunden
+- 409 Conflict – Nicht genügend Lagerbestand
+
+Wichtige Geschäftsregel:
+
+**Der Lagerbestand darf niemals negativ werden.**
+
+---
+
+## 5. Lagerhistorie – Analytics Backend
+
+| Methode | API-Endpunkt | Beschreibung |
+|---|---|---|
+| GET | `/api/movements` | Alle Lagerbewegungen anzeigen |
+| GET | `/api/movements?productId=1` | Bewegungen eines Produkts anzeigen |
+| GET | `/api/movements?type=IN` | Wareneingänge filtern |
+| GET | `/api/movements?type=OUT` | Warenausgänge filtern |
+
+### GET /api/movements
+
+**Aufgabe:** Lagerbewegungen aus MongoDB abrufen.
+
+Response (200 OK):
+
+```json
+[
+  {
+    "id": "movement-001",
+    "productId": 1,
+    "type": "IN",
+    "quantity": 10,
+    "createdAt": "2026-10-24T10:00:00Z"
+  },
+  {
+    "id": "movement-002",
+    "productId": 1,
+    "type": "OUT",
+    "quantity": 5,
+    "createdAt": "2026-10-24T12:00:00Z"
+  }
+]
+```
+
+Die führenden Lagerbewegungen werden im Inventory Backend
+transaktional gespeichert. Das Analytics Backend kann diese
+Ereignisse zusätzlich in MongoDB für Auswertungen halten.
+
+---
+
+## 6. Nachbestellungen
+
+| Methode | API-Endpunkt | Beschreibung | Berechtigung |
+|---|---|---|---|
+| POST | `/api/reorders` | Nachbestellung auslösen | Lagerverwalter |
+| GET | `/api/reorders` | Nachbestellungen anzeigen | Lagerverwalter |
+
+### POST /api/reorders
+
+**Aufgabe:** Nachbestellung für ein Produkt erstellen.
+
+Request:
+
+```json
+{
+  "productId": 1,
+  "quantity": 20
+}
+```
+
+Response (201 Created):
+
+```json
+{
+  "id": 101,
+  "productId": 1,
+  "quantity": 20,
+  "status": "CREATED",
+  "message": "Nachbestellung erfasst"
+}
+```
+
+Im MVP wird die Nachbestellung intern gespeichert.
+Eine direkte Lieferantenanbindung ist zunächst nicht vorgesehen.
+
+---
+
+## 7. Dashboard und Statistiken
+
+| Methode | API-Endpunkt | Beschreibung | Backend |
+|---|---|---|---|
+| GET | `/api/dashboard/summary` | Lagerkennzahlen abrufen | Inventory |
+| GET | `/api/analytics/movements` | Bewegungsstatistiken abrufen | Analytics |
+
+### GET /api/dashboard/summary
+
+Response (200 OK):
+
+```json
+{
+  "totalProducts": 120,
+  "lowStockProducts": 8,
+  "totalStockUnits": 1450
+}
+```
+
+### GET /api/analytics/movements
+
+Response (200 OK):
+
+```json
+{
+  "incomingUnits": 350,
+  "outgoingUnits": 210,
+  "period": "2026-10"
+}
+```
+
+Die Kennzahlen sind Beispieldaten.
+
+---
+
+## 8. HTTP-Statuscodes
+
+| Statuscode | Bedeutung |
+|---|---|
+| 200 OK | Anfrage erfolgreich |
+| 201 Created | Neue Ressource erstellt |
+| 204 No Content | Erfolgreich, ohne Antwortinhalt |
+| 400 Bad Request | Ungültige Anfrage |
+| 401 Unauthorized | Nicht authentifiziert |
+| 403 Forbidden | Keine Berechtigung |
+| 404 Not Found | Ressource nicht gefunden |
+| 409 Conflict | Konflikt mit vorhandenen Daten |
+| 500 Internal Server Error | Interner Serverfehler |
+
+---
+
+## 9. Benutzerrollen und Berechtigungen
+
+| Funktion | Lagerverwalter | Lagerassistent |
+|---|---|---|
+| Anmelden und abmelden | Ja | Ja |
+| Produkte anzeigen | Ja | Ja |
+| Produkte suchen | Ja | Ja |
+| Produkte anlegen | Ja | Nein |
+| Produkte bearbeiten | Ja | Nein |
+| Produkte löschen | Ja | Nein |
+| Lagerbestand anzeigen | Ja | Ja |
+| Wareneingang erfassen | Ja | Ja |
+| Warenausgang erfassen | Ja | Ja |
+| Lagerhistorie anzeigen | Ja | Ja |
+| Nachbestellung auslösen | Ja | Nein |
+
+Die Berechtigungen müssen serverseitig geprüft werden.
+
+---
+
+## 10. API-Architektur
+
+```mermaid
+flowchart TB
+    U["Benutzer"]
+    F["Angular Frontend"]
+
+    subgraph Backend["Node.js / TypeScript"]
+        I["Inventory Backend"]
+        A["Analytics Backend"]
+    end
+
+    P[("PostgreSQL")]
+    M[("MongoDB")]
+
+    U --> F
+    F -->|"REST API"| I
+    F -->|"REST API"| A
+
+    I --> P
+    A --> M
+    I -.->|"Events / optionale Integration"| A
+```
+
+## 11. Zusammenfassung
+
+Die REST-API ermöglicht die Kommunikation zwischen
+Frontend, Backend und Datenbanken.
+
+Das Inventory Backend verwaltet die operativen Lagerdaten
+in PostgreSQL.
+
+Das Analytics Backend verarbeitet historische Ereignisse
+und Analysedaten in MongoDB.
+
+**Status:** Geplante API-Spezifikation.
+Die Endpunkte und JSON-Formate werden während der
+Implementierung konkretisiert und getestet.
+
+

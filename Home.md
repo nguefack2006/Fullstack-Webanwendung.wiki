@@ -394,3 +394,99 @@ flowchart TB
     KURVE -->|"HTTP API · monatliche Ausgänge"| READ
     READ --> NOSQL
 ```
+
+
+
+
+# Use-Case-Diagramm – Lagerverwaltungssystem
+
+## Beschreibung
+
+Das Use-Case-Diagramm beschreibt die Funktionen unseres Lagerverwaltungssystems und die Interaktionen zwischen den Benutzern und dem System.
+
+Das System unterscheidet zwei Benutzerrollen:
+
+- Lagerverwalter: Kann Produkte verwalten, Lagerbewegungen durchführen und Nachbestellungen auslösen.
+- Lagerassistent: Kann Produkte suchen, Lagerbestände anzeigen sowie Wareneingänge und Warenausgänge erfassen.
+
+Beide Rollen erben die gemeinsamen Funktionen des allgemeinen Benutzers.
+
+## Use-Case-Diagramm
+
+```mermaid
+flowchart TB
+    U["👤 Benutzer"]
+    V["👤 Lagerverwalter"]
+    A["👤 Lagerassistent"]
+
+    V -.->|erbt von| U
+    A -.->|erbt von| U
+
+    subgraph SYS["Lagerverwaltungssystem"]
+      direction TB
+      L(["Anmelden"])
+      P(["Produkte suchen / anzeigen"])
+      B(["Lagerbestand anzeigen"])
+      E(["Wareneingang erfassen"])
+      X(["Warenausgang erfassen"])
+      H(["Historie anzeigen"])
+      C(["Produkt anlegen"])
+      M(["Produkt bearbeiten"])
+      D(["Produkt löschen"])
+      N(["Nachbestellung auslösen"])
+
+      R1(["Zugangsdaten prüfen"])
+      R2(["Produktdaten validieren"])
+      R3(["Produkt speichern"])
+      R4(["Bestand prüfen"])
+      R5(["Bestand aktualisieren"])
+      R6(["Lagerbewegung speichern"])
+      R7(["Daten aus Datenbank abrufen"])
+      R8(["Berechtigung prüfen"])
+    end
+
+    U --- L
+    U --- P
+    U --- B
+    U --- E
+    U --- X
+    U --- H
+
+    V --- C
+    V --- M
+    V --- D
+    V --- N
+
+    L -.->|include| R1
+    P -.->|include| R7
+    B -.->|include| R7
+    C -.->|include| R2
+    C -.->|include| R3
+    M -.->|include| R2
+    X -.->|include| R4
+    X -.->|include| R5
+    X -.->|include| R6
+    E -.->|include| R5
+    E -.->|include| R6
+    D -.->|include| R8
+    N -.->|include| R8
+
+    style SYS fill:transparent,stroke:#64748b,stroke-width:2px
+```
+
+## Aufgaben des Systems
+
+| Anwendungsfall | Aufgabe des Systems |
+|---|---|
+| Anmelden | Zugangsdaten überprüfen |
+| Produkt anlegen | Produktdaten validieren und speichern |
+| Produkt bearbeiten | Änderungen prüfen und speichern |
+| Produkt löschen | Berechtigung überprüfen und Produkt löschen |
+| Produkt suchen | Passende Produkte aus der Datenbank abrufen |
+| Lagerbestand anzeigen | Aktuelle Bestandsdaten bereitstellen |
+| Wareneingang erfassen | Lagerbestand erhöhen und Bewegung speichern |
+| Warenausgang erfassen | Bestand prüfen, reduzieren und Bewegung speichern |
+| Historie anzeigen | Gespeicherte Lagerbewegungen abrufen |
+| Nachbestellung auslösen | Berechtigung prüfen und Nachbestellung erfassen |
+
+

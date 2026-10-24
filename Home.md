@@ -82,32 +82,91 @@ Warenausgang -.->|«include»| LagerbestandAktualisieren
 ```
 
 
-## Aktivitätsdiagramm – Produkt anlegen
+
 
 **Vorbedingung:** Der Benutzer ist als Lagerverwalter angemeldet.
 
 ## Aktivitätsdiagramm – Produkt anlegen
 
+
+# Aktivitätsdiagramm – Produkt anlegen
+
+## 1. Beschreibung
+
+Dieses Aktivitätsdiagramm beschreibt den Ablauf des Anwendungsfalls
+**UC-01: Produkt anlegen** im Lagerverwaltungssystem.
+
+Es zeigt die Interaktion zwischen dem Lagerverwalter und dem
+Lagerverwaltungssystem, einschließlich der Validierung der Produktdaten,
+der Berechtigungsprüfung und der Speicherung in PostgreSQL.
+
+## 2. Beteiligte
+
+- **Lagerverwalter:** Gibt die Produktdaten ein und startet die Speicherung.
+- **Lagerverwaltungssystem:** Prüft die Eingaben, kontrolliert die
+  Berechtigung und speichert das Produkt in der Datenbank.
+
+## 3. Aktivitätsdiagramm
+
 ```mermaid
-flowchart TD
-    Start((Start)) --> Benutzer["Benutzer"]
-    Benutzer --> Klicken["Auf Neues Produkt klicken"]
-    Klicken --> Identitaet["Identität und Berechtigung prüfen"]
-    Identitaet --> Rolle{"Ist der Benutzer Lagerverwalter?"}
+flowchart TB
+    Start((Start))
 
-    Rolle -->|Nein| Ende((Ende))
-    Rolle -->|Ja| Eingabe["Produktinformationen eingeben"]
+    subgraph USER["Lagerverwalter"]
+      direction TB
+      U1["Produkt hinzufügen auswählen"]
+      U2["Produktdaten eingeben"]
+      U3["Auf Speichern klicken"]
+      U4["Eingaben korrigieren"]
+      U5["Ergebnis ansehen"]
+    end
 
-    Eingabe --> Pruefen["Prüfen, ob das Produkt bereits existiert"]
-    Pruefen --> Existiert{"Ist das Produkt bereits vorhanden?"}
+    subgraph SYS["Lagerverwaltungssystem"]
+      direction TB
+      S1["Formular anzeigen"]
+      S2{"Eingaben gültig?"}
+      S3["Fehlermeldung anzeigen"]
+      S4{"Berechtigung vorhanden?"}
+      S5{"Artikelnummer bereits vorhanden?"}
+      S6["Produkt in PostgreSQL speichern"]
+      S7{"Speicherung erfolgreich?"}
+      S8["Erfolgsmeldung anzeigen"]
+      S9["Speicherfehler anzeigen"]
+      S10["Zugriff verweigern"]
+    end
 
-    Existiert -->|Ja| Fehler["Fehlermeldung anzeigen"]
-    Fehler --> Ende
+    End((Ende))
 
-    Existiert -->|Nein| Speichern["Produktinformationen speichern"]
-    Speichern --> Bestand["Lagerbestand aktualisieren: Neues Produkt mit Bestand 0 aufnehmen"]
-    Bestand --> Ende
+    Start --> U1
+    U1 --> S1
+    S1 --> U2
+    U2 --> U3
+    U3 --> S2
+
+    S2 -->|Nein| S3
+    S3 --> U4
+    U4 --> U3
+
+    S2 -->|Ja| S4
+    S4 -->|Nein| S10
+    S10 --> End
+
+    S4 -->|Ja| S5
+    S5 -->|Ja| S3
+    S5 -->|Nein| S6
+
+    S6 --> S7
+    S7 -->|Nein| S9
+    S7 -->|Ja| S8
+
+    S8 --> U5
+    U5 --> End
+    S9 --> End
 ```
+
+
+
+
 ## Aktivitätsdiagramm – Produktinformationen bearbeiten
 
 ```mermaid
@@ -489,4 +548,322 @@ flowchart TB
 | Historie anzeigen | Gespeicherte Lagerbewegungen abrufen |
 | Nachbestellung auslösen | Berechtigung prüfen und Nachbestellung erfassen |
 
+
+# Sequenzdiagramme – Lagerverwaltungssystem
+
+## 1. Benutzer anmelden
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Auth Backend
+    participant DB as PostgreSQL
+
+    U->>F: Zugangsdaten eingeben
+    F->>B: POST /api/login
+    B->>DB: Benutzer suchen
+    DB-->>B: Benutzerdaten
+    B->>B: Passwort prüfen
+
+    alt Anmeldung erfolgreich
+        B-->>F: 200 OK
+        F-->>U: Dashboard anzeigen
+    else Anmeldung fehlgeschlagen
+        B-->>F: 401 Unauthorized
+        F-->>U: Fehlermeldung
+    end
+```
+
+## 2. Benutzer abmelden
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Auth Backend
+
+    U->>F: Abmelden klicken
+    F->>B: POST /api/logout
+    B->>B: Sitzung beenden
+    B-->>F: 204 No Content
+    F-->>U: Loginseite anzeigen
+```
+
+## 3. Produkt anlegen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Lagerverwalter
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    V->>F: Produktdaten eingeben
+    F->>B: POST /api/products
+    B->>B: Berechtigung und Daten prüfen
+
+    alt Eingaben ungültig
+        B-->>F: 400 Bad Request
+        F-->>V: Fehler anzeigen
+    else Keine Berechtigung
+        B-->>F: 403 Forbidden
+        F-->>V: Zugriff verweigert
+    else Eingaben gültig
+        B->>DB: Produkt speichern
+        alt Artikelnummer existiert
+            DB-->>B: Konflikt
+            B-->>F: 409 Conflict
+            F-->>V: Artikelnummer vergeben
+        else Speicherung erfolgreich
+            DB-->>B: Neues Produkt
+            B-->>F: 201 Created
+            F-->>V: Erfolgsmeldung
+        end
+    end
+```
+
+## 4. Produkt bearbeiten
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Lagerverwalter
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    V->>F: Produkt auswählen
+    F->>B: GET /api/products/:id
+    B->>DB: Produkt abrufen
+    DB-->>B: Produktdaten
+    B-->>F: 200 OK
+    F-->>V: Formular anzeigen
+
+    V->>F: Daten bearbeiten
+    F->>B: PUT /api/products/:id
+    B->>B: Berechtigung und Daten prüfen
+
+    alt Prüfung fehlgeschlagen
+        B-->>F: Fehlerstatus
+        F-->>V: Fehlermeldung
+    else Prüfung erfolgreich
+        B->>DB: Produkt aktualisieren
+        DB-->>B: Ergebnis
+        B-->>F: 200 OK
+        F-->>V: Änderungen anzeigen
+    end
+```
+
+## 5. Produkt löschen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Lagerverwalter
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    V->>F: Produkt löschen
+    F-->>V: Bestätigung anfordern
+    V->>F: Löschen bestätigen
+    F->>B: DELETE /api/products/:id
+    B->>B: Berechtigung prüfen
+    B->>DB: Löschbarkeit prüfen
+
+    alt Löschen nicht erlaubt
+        B-->>F: 403 oder 409
+        F-->>V: Fehlermeldung
+    else Löschen erlaubt
+        B->>DB: Produkt löschen
+        DB-->>B: Bestätigung
+        B-->>F: 204 No Content
+        F-->>V: Produkt entfernt
+    end
+```
+
+## 6. Produkte suchen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    U->>F: Suchbegriff eingeben
+    F->>B: GET /api/products?search=...
+    B->>DB: Produkte suchen
+    DB-->>B: Suchergebnisse
+    B-->>F: 200 OK
+
+    alt Produkte gefunden
+        F-->>U: Treffer anzeigen
+    else Keine Treffer
+        F-->>U: Keine Produkte gefunden
+    end
+```
+
+## 7. Lagerbestand anzeigen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    U->>F: Lagerbestand öffnen
+    F->>B: GET /api/stock
+    B->>DB: Lagerbestände abrufen
+    DB-->>B: Bestandsdaten
+    B-->>F: 200 OK + JSON
+
+    loop Für jedes Produkt
+        F->>F: Mindestbestand vergleichen
+        alt Bestand niedrig
+            F->>F: Rot markieren
+        end
+    end
+
+    F-->>U: Lagerübersicht anzeigen
+```
+
+## 8. Wareneingang erfassen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+    participant Q as Event Broker
+    participant A as Analytics Backend
+    participant M as MongoDB
+
+    U->>F: Produkt und Menge eingeben
+    F->>B: POST /api/stock/in
+    B->>B: Berechtigung und Menge prüfen
+
+    alt Eingabe ungültig
+        B-->>F: 400 Bad Request
+        F-->>U: Fehler anzeigen
+    else Eingabe gültig
+        B->>DB: Transaktion starten
+        B->>DB: Bestand erhöhen
+        B->>DB: Bewegung speichern
+        B->>DB: Transaktion abschließen
+        DB-->>B: Erfolg
+        B-->>F: 200 OK
+        F-->>U: Erfolgsmeldung
+
+        B->>Q: STOCK_IN Event
+        Q->>A: Event zustellen
+        A->>M: Ereignis speichern
+    end
+```
+
+## 9. Warenausgang erfassen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+    participant Q as Event Broker
+    participant A as Analytics Backend
+    participant M as MongoDB
+
+    U->>F: Produkt und Menge eingeben
+    F->>B: POST /api/stock/out
+    B->>B: Berechtigung und Menge prüfen
+
+    alt Menge ungültig
+        B-->>F: 400 Bad Request
+        F-->>U: Fehler anzeigen
+    else Menge gültig
+        B->>DB: Bestand atomar prüfen und reduzieren
+
+        alt Bestand nicht ausreichend
+            DB-->>B: Vorgang abgelehnt
+            B-->>F: 409 Conflict
+            F-->>U: Nicht genügend Bestand
+        else Bestand ausreichend
+            B->>DB: Lagerbewegung speichern
+            DB-->>B: Transaktion erfolgreich
+            B-->>F: 200 OK
+            F-->>U: Erfolgsmeldung
+
+            B->>Q: STOCK_OUT Event
+            Q->>A: Event zustellen
+            A->>M: Ereignis speichern
+        end
+    end
+```
+
+## 10. Lagerhistorie anzeigen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Benutzer
+    participant F as Angular
+    participant B as Analytics Backend
+    participant M as MongoDB
+
+    U->>F: Historie öffnen
+    F->>B: GET /api/movements
+    B->>B: Berechtigung prüfen
+    B->>M: Ereignisse abrufen
+    M-->>B: Bewegungsdaten
+    B-->>F: 200 OK + JSON
+
+    alt Daten vorhanden
+        F-->>U: Historie anzeigen
+    else Keine Daten
+        F-->>U: Keine Bewegungen vorhanden
+    end
+```
+
+## 11. Nachbestellung auslösen
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Lagerverwalter
+    participant F as Angular
+    participant B as Inventory Backend
+    participant DB as PostgreSQL
+
+    V->>F: Nachbestellen klicken
+    F->>B: POST /api/reorders
+    B->>B: Berechtigung prüfen
+
+    alt Keine Berechtigung
+        B-->>F: 403 Forbidden
+        F-->>V: Zugriff verweigert
+    else Berechtigt
+        B->>DB: Produkt prüfen
+
+        alt Produkt nicht gefunden
+            DB-->>B: Kein Produkt
+            B-->>F: 404 Not Found
+            F-->>V: Fehler anzeigen
+        else Produkt vorhanden
+            B->>DB: Nachbestellung speichern
+            DB-->>B: Bestellnummer
+            B-->>F: 201 Created
+            F-->>V: Bestellung bestätigt
+        end
+    end
+```
 

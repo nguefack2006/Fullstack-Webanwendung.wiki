@@ -551,321 +551,383 @@ flowchart TB
 
 # Sequenzdiagramme – Lagerverwaltungssystem
 
-## 1. Benutzer anmelden
+
+# Sequenzdiagramme – Lagerverwaltungssystem
+
+## Systemarchitektur
+
+Das Lagerverwaltungssystem verwendet folgende Architektur:
+
+- **Frontend:** Angular mit TypeScript
+- **Backend:** Node.js, Express und TypeScript
+- **Relationale Datenbank:** PostgreSQL
+- **NoSQL-Datenbank:** MongoDB
+- **API-Kommunikation:** REST über HTTP mit JSON
+- **API-Dokumentation:** Swagger / OpenAPI
+
+Alle REST-Endpunkte werden von einem gemeinsamen Backend bereitgestellt.
+
+PostgreSQL speichert Benutzer, Produkte, Lagerbestände, Lagerbewegungen und Nachbestellungen. MongoDB ist für zusätzliche Analysen vorgesehen.
+
+**Hinweis:** Die Diagramme beschreiben die geplante Zielimplementierung. Noch nicht implementierte Funktionen werden später ergänzt.
+
+---
+
+## UC-01 – Produkt anlegen
+
+**Akteur:** Lagerverwalter
+
+**API:** `POST /api/products`
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor U as Benutzer
-    participant F as Angular
-    participant B as Auth Backend
-    participant DB as PostgreSQL
-
-    U->>F: Zugangsdaten eingeben
-    F->>B: POST /api/login
-    B->>DB: Benutzer suchen
-    DB-->>B: Benutzerdaten
-    B->>B: Passwort prüfen
-
-    alt Anmeldung erfolgreich
-        B-->>F: 200 OK
-        F-->>U: Dashboard anzeigen
-    else Anmeldung fehlgeschlagen
-        B-->>F: 401 Unauthorized
-        F-->>U: Fehlermeldung
-    end
-```
-
-## 2. Benutzer abmelden
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Benutzer
-    participant F as Angular
-    participant B as Auth Backend
-
-    U->>F: Abmelden klicken
-    F->>B: POST /api/logout
-    B->>B: Sitzung beenden
-    B-->>F: 204 No Content
-    F-->>U: Loginseite anzeigen
-```
-
-## 3. Produkt anlegen
-
-```mermaid
-sequenceDiagram
-    autonumber
     actor V as Lagerverwalter
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
-    V->>F: Produktdaten eingeben
+    V->>F: Produktformular öffnen
+    F-->>V: Formular anzeigen
+    V->>F: Produktdaten und Foto eingeben
+    V->>F: Speichern klicken
     F->>B: POST /api/products
-    B->>B: Berechtigung und Daten prüfen
-
-    alt Eingaben ungültig
-        B-->>F: 400 Bad Request
-        F-->>V: Fehler anzeigen
-    else Keine Berechtigung
-        B-->>F: 403 Forbidden
-        F-->>V: Zugriff verweigert
-    else Eingaben gültig
-        B->>DB: Produkt speichern
-        alt Artikelnummer existiert
-            DB-->>B: Konflikt
-            B-->>F: 409 Conflict
-            F-->>V: Artikelnummer vergeben
-        else Speicherung erfolgreich
-            DB-->>B: Neues Produkt
-            B-->>F: 201 Created
-            F-->>V: Erfolgsmeldung
-        end
-    end
+    B->>B: Berechtigung und Eingaben prüfen
+    B->>DB: Produkt speichern
+    DB-->>B: Produkt-ID zurückgeben
+    B-->>F: 201 Created + Produkt
+    F-->>V: Erfolgsmeldung anzeigen
 ```
 
-## 4. Produkt bearbeiten
+---
+
+## UC-02 – Produkt bearbeiten
+
+**Akteur:** Lagerverwalter
+
+**APIs:** `GET /api/products/:id`, `PUT /api/products/:id`
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor V as Lagerverwalter
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
     V->>F: Produkt auswählen
     F->>B: GET /api/products/:id
-    B->>DB: Produkt abrufen
+    B->>DB: Produkt suchen
     DB-->>B: Produktdaten
-    B-->>F: 200 OK
-    F-->>V: Formular anzeigen
-
-    V->>F: Daten bearbeiten
+    B-->>F: 200 OK + Produktdaten
+    F-->>V: Bearbeitungsformular anzeigen
+    V->>F: Produktdaten ändern
+    V->>F: Speichern klicken
     F->>B: PUT /api/products/:id
     B->>B: Berechtigung und Daten prüfen
-
-    alt Prüfung fehlgeschlagen
-        B-->>F: Fehlerstatus
-        F-->>V: Fehlermeldung
-    else Prüfung erfolgreich
-        B->>DB: Produkt aktualisieren
-        DB-->>B: Ergebnis
-        B-->>F: 200 OK
-        F-->>V: Änderungen anzeigen
-    end
+    B->>DB: Produkt aktualisieren
+    DB-->>B: Aktualisierung erfolgreich
+    B-->>F: 200 OK
+    F-->>V: Aktualisiertes Produkt anzeigen
 ```
 
-## 5. Produkt löschen
+---
+
+## UC-03 – Produkt löschen
+
+**Akteur:** Lagerverwalter
+
+**API:** `DELETE /api/products/:id`
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor V as Lagerverwalter
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
-    V->>F: Produkt löschen
-    F-->>V: Bestätigung anfordern
-    V->>F: Löschen bestätigen
+    V->>F: Produkt auswählen
+    V->>F: Löschen klicken
+    F-->>V: Sicherheitsabfrage anzeigen
+    V->>F: Löschung bestätigen
     F->>B: DELETE /api/products/:id
     B->>B: Berechtigung prüfen
-    B->>DB: Löschbarkeit prüfen
+    B->>DB: Produkt prüfen und löschen
 
-    alt Löschen nicht erlaubt
-        B-->>F: 403 oder 409
-        F-->>V: Fehlermeldung
-    else Löschen erlaubt
-        B->>DB: Produkt löschen
-        DB-->>B: Bestätigung
+    alt Löschung erlaubt
+        DB-->>B: Erfolgreich gelöscht
         B-->>F: 204 No Content
-        F-->>V: Produkt entfernt
+        F-->>V: Produkt aus Liste entfernen
+    else Löschung nicht erlaubt
+        DB-->>B: Löschung nicht möglich
+        B-->>F: 409 Conflict
+        F-->>V: Fehlermeldung anzeigen
     end
 ```
 
-## 6. Produkte suchen
+---
+
+## UC-04 – Produkt suchen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `GET /api/products?search=...`
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor U as Benutzer
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
     U->>F: Suchbegriff eingeben
     F->>B: GET /api/products?search=...
-    B->>DB: Produkte suchen
+    B->>DB: Produkte nach Namen suchen
     DB-->>B: Suchergebnisse
-    B-->>F: 200 OK
+    B-->>F: 200 OK + Produktliste
 
     alt Produkte gefunden
-        F-->>U: Treffer anzeigen
-    else Keine Treffer
-        F-->>U: Keine Produkte gefunden
+        F-->>U: Gefundene Produkte anzeigen
+    else Keine Produkte gefunden
+        F-->>U: Keine Treffer anzeigen
     end
 ```
 
-## 7. Lagerbestand anzeigen
+---
+
+## UC-05 – Lagerbestand anzeigen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `GET /api/stock`
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor U as Benutzer
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
     U->>F: Lagerbestand öffnen
     F->>B: GET /api/stock
     B->>DB: Lagerbestände abrufen
     DB-->>B: Bestandsdaten
-    B-->>F: 200 OK + JSON
-
-    loop Für jedes Produkt
-        F->>F: Mindestbestand vergleichen
-        alt Bestand niedrig
-            F->>F: Rot markieren
-        end
-    end
-
-    F-->>U: Lagerübersicht anzeigen
+    B-->>F: 200 OK + Lagerbestände
+    F->>F: Bestände mit Mindestbestand vergleichen
+    F-->>U: Lagerbestand anzeigen
+    Note over F,U: Niedrige Bestände rot markieren
 ```
 
-## 8. Wareneingang erfassen
+---
+
+## UC-06 – Wareneingang erfassen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `POST /api/stock/in`
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor U as Benutzer
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
-    participant Q as Event Broker
-    participant A as Analytics Backend
-    participant M as MongoDB
 
+    U->>F: Wareneingang öffnen
     U->>F: Produkt und Menge eingeben
+    U->>F: Wareneingang bestätigen
     F->>B: POST /api/stock/in
-    B->>B: Berechtigung und Menge prüfen
-
-    alt Eingabe ungültig
-        B-->>F: 400 Bad Request
-        F-->>U: Fehler anzeigen
-    else Eingabe gültig
-        B->>DB: Transaktion starten
-        B->>DB: Bestand erhöhen
-        B->>DB: Bewegung speichern
-        B->>DB: Transaktion abschließen
-        DB-->>B: Erfolg
-        B-->>F: 200 OK
-        F-->>U: Erfolgsmeldung
-
-        B->>Q: STOCK_IN Event
-        Q->>A: Event zustellen
-        A->>M: Ereignis speichern
-    end
+    B->>B: Eingaben und Berechtigung prüfen
+    B->>DB: Transaktion starten
+    B->>DB: Lagerbestand erhöhen
+    B->>DB: Lagerbewegung speichern
+    B->>DB: Transaktion abschließen
+    DB-->>B: Buchung erfolgreich
+    B-->>F: 200 OK + neuer Bestand
+    F-->>U: Erfolgsmeldung anzeigen
 ```
 
-## 9. Warenausgang erfassen
+---
+
+## UC-07 – Warenausgang erfassen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `POST /api/stock/out`
+
+**Geschäftsregel:** Der Lagerbestand darf nicht negativ werden.
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor U as Benutzer
-    participant F as Angular
-    participant B as Inventory Backend
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
-    participant Q as Event Broker
-    participant A as Analytics Backend
-    participant M as MongoDB
 
+    U->>F: Warenausgang öffnen
     U->>F: Produkt und Menge eingeben
+    U->>F: Warenausgang bestätigen
     F->>B: POST /api/stock/out
-    B->>B: Berechtigung und Menge prüfen
+    B->>B: Eingaben und Berechtigung prüfen
+    B->>DB: Transaktion starten
+    B->>DB: Bestand atomar prüfen und reduzieren
 
-    alt Menge ungültig
-        B-->>F: 400 Bad Request
-        F-->>U: Fehler anzeigen
-    else Menge gültig
-        B->>DB: Bestand atomar prüfen und reduzieren
-
-        alt Bestand nicht ausreichend
-            DB-->>B: Vorgang abgelehnt
-            B-->>F: 409 Conflict
-            F-->>U: Nicht genügend Bestand
-        else Bestand ausreichend
-            B->>DB: Lagerbewegung speichern
-            DB-->>B: Transaktion erfolgreich
-            B-->>F: 200 OK
-            F-->>U: Erfolgsmeldung
-
-            B->>Q: STOCK_OUT Event
-            Q->>A: Event zustellen
-            A->>M: Ereignis speichern
-        end
+    alt Bestand ausreichend
+        DB-->>B: Bestandsänderung erfolgreich
+        B->>DB: Lagerbewegung speichern
+        B->>DB: Transaktion bestätigen
+        DB-->>B: Buchung erfolgreich
+        B-->>F: 200 OK + neuer Bestand
+        F-->>U: Warenausgang erfolgreich
+    else Bestand nicht ausreichend
+        DB-->>B: Bestandsänderung abgelehnt
+        B->>DB: Transaktion zurückrollen
+        B-->>F: 409 Conflict
+        F-->>U: Nicht genügend Lagerbestand
     end
 ```
 
-## 10. Lagerhistorie anzeigen
+---
+
+## UC-08 – Nachbestellung auslösen
+
+**Akteur:** Lagerverwalter
+
+**API:** `POST /api/reorders`
 
 ```mermaid
 sequenceDiagram
-    autonumber
+    actor V as Lagerverwalter
+    participant F as Angular Frontend
+    participant B as Express Backend
+    participant DB as PostgreSQL
+
+    V->>F: Produkt mit niedrigem Bestand auswählen
+    V->>F: Nachbestellen klicken
+    F->>B: POST /api/reorders
+    B->>B: Berechtigung und Bestellmenge prüfen
+    B->>DB: Nachbestellung speichern
+    DB-->>B: Bestellnummer zurückgeben
+    B-->>F: 201 Created
+    F-->>V: Nachbestellung bestätigt
+```
+
+**Hinweis:** Zunächst wird eine interne Nachbestellung gespeichert. Eine externe Lieferantenanbindung ist nicht Bestandteil des MVP.
+
+---
+
+## UC-09 – Lagerhistorie anzeigen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `GET /api/movements`
+
+```mermaid
+sequenceDiagram
     actor U as Benutzer
-    participant F as Angular
-    participant B as Analytics Backend
-    participant M as MongoDB
+    participant F as Angular Frontend
+    participant B as Express Backend
+    participant DB as PostgreSQL
 
     U->>F: Historie öffnen
     F->>B: GET /api/movements
-    B->>B: Berechtigung prüfen
-    B->>M: Ereignisse abrufen
-    M-->>B: Bewegungsdaten
-    B-->>F: 200 OK + JSON
+    B->>DB: Lagerbewegungen abfragen
+    DB-->>B: Bewegungsdaten
+    B-->>F: 200 OK + Historie
+    F-->>U: Historientabelle anzeigen
 
-    alt Daten vorhanden
-        F-->>U: Historie anzeigen
-    else Keine Daten
-        F-->>U: Keine Bewegungen vorhanden
+    opt Benutzer filtert die Historie
+        U->>F: Filter auswählen
+        F->>B: GET /api/movements?type=IN
+        B->>DB: Gefilterte Bewegungen abfragen
+        DB-->>B: Gefilterte Daten
+        B-->>F: 200 OK
+        F-->>U: Gefilterte Historie anzeigen
     end
 ```
 
-## 11. Nachbestellung auslösen
+---
+
+## UC-10 – Dashboard anzeigen
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**API:** `GET /api/dashboard/summary`
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor V as Lagerverwalter
-    participant F as Angular
-    participant B as Inventory Backend
+    actor U as Benutzer
+    participant F as Angular Frontend
+    participant B as Express Backend
+    participant P as PostgreSQL
+    participant M as MongoDB
+
+    U->>F: Dashboard öffnen
+    F->>B: GET /api/dashboard/summary
+    B->>P: Aktuelle Bestandskennzahlen berechnen
+    P-->>B: Produkte und Lagerbestände
+
+    opt MongoDB-Analysen sind verfügbar
+        B->>M: Zusätzliche Analysewerte abfragen
+        M-->>B: Statistische Daten
+    end
+
+    B-->>F: 200 OK + Dashboard-Daten
+    F-->>U: Kennzahlen und Diagramme anzeigen
+```
+
+---
+
+## UC-11 – Benutzer anmelden und abmelden
+
+**Akteure:** Lagerverwalter und Lagerassistent
+
+**APIs:** `POST /api/login`, `POST /api/logout`
+
+```mermaid
+sequenceDiagram
+    actor U as Benutzer
+    participant F as Angular Frontend
+    participant B as Express Backend
     participant DB as PostgreSQL
 
-    V->>F: Nachbestellen klicken
-    F->>B: POST /api/reorders
-    B->>B: Berechtigung prüfen
+    U->>F: E-Mail und Passwort eingeben
+    F->>B: POST /api/login
+    B->>DB: Benutzer anhand der E-Mail suchen
+    DB-->>B: Benutzer und Passwort-Hash
+    B->>B: Passwort überprüfen
 
-    alt Keine Berechtigung
-        B-->>F: 403 Forbidden
-        F-->>V: Zugriff verweigert
-    else Berechtigt
-        B->>DB: Produkt prüfen
-
-        alt Produkt nicht gefunden
-            DB-->>B: Kein Produkt
-            B-->>F: 404 Not Found
-            F-->>V: Fehler anzeigen
-        else Produkt vorhanden
-            B->>DB: Nachbestellung speichern
-            DB-->>B: Bestellnummer
-            B-->>F: 201 Created
-            F-->>V: Bestellung bestätigt
-        end
+    alt Zugangsdaten korrekt
+        B-->>F: 200 OK + Sitzung
+        F-->>U: Dashboard anzeigen
+        U->>F: Abmelden klicken
+        F->>B: POST /api/logout
+        B->>B: Sitzung ungültig machen
+        B-->>F: 200 OK
+        F-->>U: Loginseite anzeigen
+    else Zugangsdaten falsch
+        B-->>F: 401 Unauthorized
+        F-->>U: Fehlermeldung anzeigen
     end
 ```
+
+---
+
+## Übersicht aller Sequenzdiagramme
+
+| ID | Anwendungsfall | REST-Endpunkt | Datenbank |
+|---|---|---|---|
+| UC-01 | Produkt anlegen | POST /api/products | PostgreSQL |
+| UC-02 | Produkt bearbeiten | PUT /api/products/:id | PostgreSQL |
+| UC-03 | Produkt löschen | DELETE /api/products/:id | PostgreSQL |
+| UC-04 | Produkt suchen | GET /api/products?search=... | PostgreSQL |
+| UC-05 | Lagerbestand anzeigen | GET /api/stock | PostgreSQL |
+| UC-06 | Wareneingang erfassen | POST /api/stock/in | PostgreSQL |
+| UC-07 | Warenausgang erfassen | POST /api/stock/out | PostgreSQL |
+| UC-08 | Nachbestellung auslösen | POST /api/reorders | PostgreSQL |
+| UC-09 | Lagerhistorie anzeigen | GET /api/movements | PostgreSQL |
+| UC-10 | Dashboard anzeigen | GET /api/dashboard/summary | PostgreSQL / MongoDB |
+| UC-11 | Anmelden und abmelden | POST /api/login, POST /api/logout | PostgreSQL |
+
+
 
 **Liste der APIs
 

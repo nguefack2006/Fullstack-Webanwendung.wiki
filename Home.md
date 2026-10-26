@@ -1423,3 +1423,6 @@ Die Endpunkte und JSON-Formate werden während der
 Implementierung konkretisiert und getestet.
 
 
+
+
+

@@ -12,7 +12,7 @@ User stories:
 1.  Als Benutzer möchte ich für ein Produkt einen Warenausgang mit einer positiven Menge erfassen, um seinen Bestand zu verringern.
 1.  Als Benutzer möchte ich bei unzureichendem Bestand eine Meldung erhalten, damit ich weiß, warum mein Warenausgang abgelehnt wurde.
 1.  Als Benutzer möchte ich die Warenbewegungen eines ausgewählten Produkts einsehen, um Bestandsänderungen nachzuvollziehen.
-1.  Als Benutzer möchte ich in der Produktliste eine Kurve der monatlichen Ausgangsmengen des ausgewählten Produkts für die letzten 12 Monate sehen, um seinen Warenabfluss zu verfolgen.
+1.  Als Benutzer möchte ich in der Produktliste eine Kurve der täglichen Ausgangsmengen des ausgewählten Produkts für die letzten  10 Tagen sehen, um seinen Warenabfluss zu verfolgen.
 
 
 

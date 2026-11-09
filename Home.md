@@ -36,8 +36,6 @@ Lagerassistent -->|ist ein| Benutzer
 %%==========================
 subgraph LVS["Lagerverwaltungssystem"]
 
-Anmelden([Anmelden])
-Abmelden([Abmelden])
 BewegungEinesProduktEinsehen([Bewegung eines ProduktEinsehen])
 ProduktAnlegen([Produkt anlegen])
 ProduktBearbeiten([Produkt bearbeiten])

@@ -55,8 +55,6 @@ end
 %%==========================
 %% Gemeinsame Funktionen
 %%==========================
-Benutzer --- Anmelden
-Benutzer --- Abmelden
 Benutzer --- ProduktSuchen
 Benutzer --- LagerbestandAnzeigen
 Benutzer --- Wareneingang

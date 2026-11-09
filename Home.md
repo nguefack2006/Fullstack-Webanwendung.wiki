@@ -1,17 +1,18 @@
 USER STORIES
 User stories:
-1.  Als Benutzer möchte ich mich anmelden, um sicher auf die Lagerverwaltungsanwendung zugreifen zu können.
+1.  Als Benutzer möchte ich mich mit E-Mail-Adresse und Passwort anmelden, um auf die Lagerverwaltung zuzugreifen.
 
-1.  Als Benutzer möchte ich mich abmelden, um meine Sitzung sicher zu beenden.
-1.  Als Lagerverwalter möchte ich ein neues Produkt anlegen, um es im Lager verwalten zu können.
-1.  Als Lagerverwalter möchte ich  vorhandene Produktinformationen bearbeiten, um dessen Informationen aktuell zu halten.
-1.  Als Lagerverwalter möchte ich ein Produkt löschen, um nicht mehr benötigte Artikel aus dem System zu entfernen.
-1.  Als Benutzer möchte ich ein Produkt anhand seines Namens suchen, um es schnell finden zu können.
-1.  Als Lagerverwalter möchte ich den aktuellen Lagerbestand anzeigen, um die verfügbaren Mengen jederzeit einsehen zu können.
-1.  Als Lagerverwalter möchte ich einen Wareneingang erfassen, um den Lagerbestand automatisch zu erhöhen.
-1.  Als Lagerverwalter möchte ich einen Warenausgang erfassen, um den Lagerbestand automatisch zu verringern.
-1.  Als Lagerverwalter möchte ich verhindern, dass ein Warenausgang den verfügbaren Lagerbestand überschreitet, um negative Bestände zu vermeiden.
-1. Als Benutzer möchte ich die Warenbewegungen eines Produkts einsehen, um Bestandsänderungen nachvollziehen zu können.
+1.  Als angemeldeter Benutzer möchte ich mich abmelden, um meinen Zugang zur Lagerverwaltung zu beenden.
+1.  Als Lagerverwalter möchte ich ein Produkt mit Name und Beschreibung anlegen, um es in den Lagerbestand aufzunehmen.
+1.  Als Lagerverwalter möchte ich Name und Beschreibung eines Produkts ändern, um seine Informationen aktuell zu halten.
+1.  Als Lagerverwalter möchte ich ein ungenutztes Produkt löschen, um es aus der Produktliste zu entfernen.
+1.  Als Benutzer möchte ich nach einem Teil des Produktnamens suchen, um ein Produkt schnell zu finden.
+1.  Als Benutzer möchte ich die aktuelle Menge jedes Produkts in der Produktliste sehen, um den verfügbaren Bestand zu kennen.
+1.  Als Benutzer möchte ich für ein Produkt einen Wareneingang mit einer positiven Menge erfassen, um seinen Bestand zu erhöhen.
+1.  Als Benutzer möchte ich für ein Produkt einen Warenausgang mit einer positiven Menge erfassen, um seinen Bestand zu verringern.
+1.  Als Benutzer möchte ich bei unzureichendem Bestand eine Meldung erhalten, damit ich weiß, warum mein Warenausgang abgelehnt wurde.
+1.  Als Benutzer möchte ich die Warenbewegungen eines ausgewählten Produkts einsehen, um Bestandsänderungen nachzuvollziehen.
+1.  Als Benutzer möchte ich in der Produktliste eine Kurve der monatlichen Ausgangsmengen des ausgewählten Produkts für die letzten 12 Monate sehen, um seinen Warenabfluss zu verfolgen.
 
 
 
